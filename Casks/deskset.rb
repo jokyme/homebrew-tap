@@ -1,9 +1,9 @@
 cask "deskset" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.1.0"
-  sha256 arm:   "a3cb838951e6f7822cef68defb0737ce4d9033a84ffaf4f62a00520217cfd7e2",
-         intel: "05e9a492f7d40249966aa96e3a1a2e73ac466ec7958af3d95e0f1896154504d8"
+  version "1.3.0"
+  sha256 arm:   "5c33bb18bb1096b28b94cfa4dee4b58aec8f5384b0dd9fbff4dea768cefd0425",
+         intel: "df211ae2a1d2b0d12c6779c76f0dec1fc3b7875dfa3761c60c646f07eb8e7a8d"
 
   url "https://github.com/jokyme/Deskset/releases/download/v#{version}/Deskset-#{version}-#{arch}.dmg"
   name "Deskset"
