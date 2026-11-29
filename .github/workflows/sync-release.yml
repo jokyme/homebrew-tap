@@ -66,7 +66,9 @@ jobs:
         run: |
           TAP_NAME="${{ steps.set-up-homebrew.outputs.tap-name }}"
           TAP_DIR="$(brew --repo "$TAP_NAME")"
-          cp Casks/deskset.rb "$TAP_DIR/Casks/deskset.rb"
+          if [ ! Casks/deskset.rb -ef "$TAP_DIR/Casks/deskset.rb" ]; then
+            cp Casks/deskset.rb "$TAP_DIR/Casks/deskset.rb"
+          fi
           brew style "$TAP_NAME"
 
       - name: Confirm release did not change during validation
