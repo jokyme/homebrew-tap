@@ -50,6 +50,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Casks/deskset.rb already matches the latest release." >> "$GITHUB_STEP_SUMMARY"
           else
+            cp Casks/deskset.rb "${RUNNER_TEMP}/deskset.rb"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -58,7 +59,6 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         uses: Homebrew/actions/setup-homebrew@ceec4e8419bb3c97ce96e9dda7738499ed5f869d # 2026.11.14.1
         with:
-          test-bot: false
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Validate updated cask style
@@ -66,6 +66,7 @@ jobs:
         run: |
           TAP_NAME="${{ steps.set-up-homebrew.outputs.tap-name }}"
           TAP_DIR="$(brew --repo "$TAP_NAME")"
+          cp "${RUNNER_TEMP}/deskset.rb" Casks/deskset.rb
           if [ ! Casks/deskset.rb -ef "$TAP_DIR/Casks/deskset.rb" ]; then
             cp Casks/deskset.rb "$TAP_DIR/Casks/deskset.rb"
           fi
