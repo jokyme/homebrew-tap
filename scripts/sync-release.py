@@ -52,7 +52,7 @@ def fetch_bytes(url: str) -> bytes:
         return response.read()
 
 
-def fetch_latest_release() -> tuple[str, str, str]:
+def fetch_latest_release() -> tuple[str, str]:
     raw = fetch_bytes(f"https://api.github.com/repos/{REPO}/releases/latest")
     release = json.loads(raw.decode("utf-8"))
     if release.get("draft") or release.get("prerelease"):
@@ -65,10 +65,9 @@ def fetch_latest_release() -> tuple[str, str, str]:
     parse_semver_key(version)
 
     assets = {asset["name"]: asset for asset in release.get("assets", [])}
-    arm_name = f"Deskset-{version}-arm64.dmg"
-    intel_name = f"Deskset-{version}-x86_64.dmg"
+    dmg_name = f"Deskset-{version}.dmg"
     sums_name = "SHA256SUMS.txt"
-    for required in (arm_name, intel_name, sums_name):
+    for required in (dmg_name, sums_name):
         if required not in assets:
             raise RuntimeError(f"Release {tag} is missing asset {required}")
 
@@ -84,31 +83,25 @@ def fetch_latest_release() -> tuple[str, str, str]:
         digest, filename = parts[0].lower(), parts[1].lstrip("*")
         checksums[filename] = digest
 
-    def verified_sha(name: str) -> str:
-        sha = checksums.get(name, "")
-        if not SHA256_RE.match(sha):
-            raise RuntimeError(f"Missing or invalid SHA-256 for {name} in {sums_name}")
-        api_digest = (assets[name].get("digest") or "").lower()
-        if api_digest.startswith("sha256:") and api_digest.removeprefix("sha256:") != sha:
-            raise RuntimeError(f"Digest mismatch for {name}: API={api_digest} vs {sums_name}={sha}")
-        return sha
+    sha = checksums.get(dmg_name, "")
+    if not SHA256_RE.match(sha):
+        raise RuntimeError(f"Missing or invalid SHA-256 for {dmg_name} in {sums_name}")
+    api_digest = (assets[dmg_name].get("digest") or "").lower()
+    if api_digest.startswith("sha256:") and api_digest.removeprefix("sha256:") != sha:
+        raise RuntimeError(f"Digest mismatch for {dmg_name}: API={api_digest} vs {sums_name}={sha}")
 
-    return version, verified_sha(arm_name), verified_sha(intel_name)
+    return version, sha
 
 
-def read_current_cask(text: str) -> tuple[str, str, str]:
+def read_current_cask(text: str) -> tuple[str, str]:
     ver_match = re.search(r'^\s*version\s+"([^"]+)"', text, re.MULTILINE)
-    sha_match = re.search(
-        r'^\s*sha256\s+arm:\s+"([0-9a-f]{64})",\s*\n\s*intel:\s+"([0-9a-f]{64})"',
-        text,
-        re.MULTILINE,
-    )
+    sha_match = re.search(r'^\s*sha256\s+"([0-9a-f]{64})"', text, re.MULTILINE)
     if not ver_match or not sha_match:
         raise RuntimeError(f"Could not parse version/sha256 from {CASK_PATH}")
-    return ver_match.group(1), sha_match.group(1), sha_match.group(2)
+    return ver_match.group(1), sha_match.group(1)
 
 
-def render_updated_cask(text: str, version: str, arm_sha: str, intel_sha: str) -> str:
+def render_updated_cask(text: str, version: str, sha: str) -> str:
     updated, ver_count = re.subn(
         r'(^\s*version\s+)"[^"]+"',
         rf'\g<1>"{version}"',
@@ -117,8 +110,8 @@ def render_updated_cask(text: str, version: str, arm_sha: str, intel_sha: str) -
         flags=re.MULTILINE,
     )
     updated, sha_count = re.subn(
-        r'(^\s*sha256\s+arm:\s+)"[0-9a-f]{64}",(\s*\n\s*intel:\s+)"[0-9a-f]{64}"',
-        rf'\g<1>"{arm_sha}",\g<2>"{intel_sha}"',
+        r'(^\s*sha256\s+)"[0-9a-f]{64}"',
+        rf'\g<1>"{sha}"',
         updated,
         count=1,
         flags=re.MULTILINE,
@@ -135,11 +128,11 @@ def main() -> int:
     args = parser.parse_args()
 
     cask_text = CASK_PATH.read_text(encoding="utf-8")
-    current_version, current_arm, current_intel = read_current_cask(cask_text)
-    latest_version, latest_arm, latest_intel = fetch_latest_release()
+    current_version, current_sha = read_current_cask(cask_text)
+    latest_version, latest_sha = fetch_latest_release()
 
     if args.check:
-        if (current_version, current_arm, current_intel) != (latest_version, latest_arm, latest_intel):
+        if (current_version, current_sha) != (latest_version, latest_sha):
             print(
                 f"Check failed: cask has {current_version}, latest release is {latest_version}.",
                 file=sys.stderr,
@@ -154,7 +147,7 @@ def main() -> int:
             "(pass --allow-downgrade to override)."
         )
 
-    new_text = render_updated_cask(cask_text, latest_version, latest_arm, latest_intel)
+    new_text = render_updated_cask(cask_text, latest_version, latest_sha)
     if new_text == cask_text:
         print(f"Casks/deskset.rb is already up to date ({latest_version}).")
         return 0

@@ -1,32 +1,29 @@
+# Updated automatically by Tools/release-website.sh (via Tools/homebrew/update-casks.sh)
+# with the real SHA-256 of the signed & notarized Deskset-<version>.dmg on stable releases.
+# Never use `:no_check` in published releases.
 cask "deskset" do
-  arch arm: "arm64", intel: "x86_64"
+  version "1.4.0"
+  sha256 "c5bd8f998731e4c54fb9585845a7bee6573e83893f2a3e3c59ec5f3807c727f0"
 
-  version "1.3.0"
-  sha256 arm:   "5c33bb18bb1096b28b94cfa4dee4b58aec8f5384b0dd9fbff4dea768cefd0425",
-         intel: "df211ae2a1d2b0d12c6779c76f0dec1fc3b7875dfa3761c60c646f07eb8e7a8d"
-
-  url "https://github.com/jokyme/Deskset/releases/download/v#{version}/Deskset-#{version}-#{arch}.dmg"
+  url "https://download.ideskset.com/Deskset-#{version}.dmg",
+      verified: "download.ideskset.com/"
   name "Deskset"
-  desc "Desktop widgets that also run Rainmeter skins"
-  homepage "https://www.ideskset.com/"
+  desc "Native macOS desktop widgets, Rainmeter skins, React extensions, and Dynamic Island"
+  homepage "https://ideskset.com/"
 
   livecheck do
-    url :url
-    strategy :github_latest
+    url "https://ideskset.com/pro/appcast.xml"
+    strategy :sparkle, &:short_version
   end
 
   auto_updates true
-  depends_on macos: :ventura
+  depends_on macos: ">= :sonoma"
 
   app "Deskset.app"
 
-  uninstall quit: "app.deskset.Deskset"
-
   zap trash: [
-    "~/Library/Application Support/Deskset",
-    "~/Library/Caches/app.deskset.Deskset",
-    "~/Library/Caches/Deskset",
-    "~/Library/Logs/Deskset",
-    "~/Library/Preferences/app.deskset.Deskset.plist",
+    "~/Library/Containers/com.deskset.pro",
+    "~/Library/Preferences/com.deskset.pro.plist",
+    "~/Library/Caches/com.deskset.pro",
   ]
 end
