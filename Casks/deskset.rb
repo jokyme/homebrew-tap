@@ -8,7 +8,7 @@ cask "deskset" do
   url "https://download.ideskset.com/Deskset-#{version}.dmg",
       verified: "download.ideskset.com/"
   name "Deskset"
-  desc "Native macOS desktop widgets, Rainmeter skins, React extensions, and Dynamic Island"
+  desc "Desktop widgets, Dynamic Island, Widget Studio, and Rainmeter skins"
   homepage "https://ideskset.com/"
 
   livecheck do
@@ -17,13 +17,13 @@ cask "deskset" do
   end
 
   auto_updates true
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Deskset.app"
 
   zap trash: [
+    "~/Library/Caches/com.deskset.pro",
     "~/Library/Containers/com.deskset.pro",
     "~/Library/Preferences/com.deskset.pro.plist",
-    "~/Library/Caches/com.deskset.pro",
   ]
 end
