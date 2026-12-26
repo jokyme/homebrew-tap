@@ -2,8 +2,8 @@
 # with the real SHA-256 of the signed & notarized Deskset-<version>.dmg on stable releases.
 # Never use `:no_check` in published releases.
 cask "deskset" do
-  version "1.6.3"
-  sha256 "ee76a0471995fb156fdee75d0c145edff9539c4db56a62531c57689b178ab404"
+  version "1.7.0"
+  sha256 "c95a001e44e2f9d76ed11d235767a791b7dee2d45cc87ba89557f8b32cb69e92"
 
   url "https://download.ideskset.com/Deskset-#{version}.dmg",
       verified: "download.ideskset.com/"
